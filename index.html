@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a3c2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Гусарик">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Преферанс Гусарик</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1>🃏 Гусарик</h1>
+      <div class="score-board">
+        <div class="score-player" id="score-player">Вы: <span id="score-player-val">0</span></div>
+        <div class="score-vs">:</div>
+        <div class="score-player" id="score-bot1">Бот 1: <span id="score-bot1-val">0</span></div>
+        <div class="score-vs">:</div>
+        <div class="score-player" id="score-bot2">Бот 2: <span id="score-bot2-val">0</span></div>
+      </div>
+      <div class="vist-board">
+        <span id="vist-player">В: 0</span>
+        <span id="vist-bot1">В: 0</span>
+        <span id="vist-bot2">В: 0</span>
+      </div>
+      <div class="mountain" id="mountain">⛰️ Гора: Вы <span id="mountain-player">0</span> | Бот1 <span id="mountain-bot1">0</span> | Бот2 <span id="mountain-bot2">0</span></div>
+    </header>
+
+    <main class="main">
+      <div class="table" id="table">
+        <div class="player-area bot" id="bot1-area">
+          <div class="player-name">Бот 1</div>
+          <div class="hand" id="hand-bot1"></div>
+          <div class="bid-info" id="bid-bot1"></div>
+          <div class="tricks-taken" id="tricks-bot1">Взяток: 0</div>
+        </div>
+
+        <div class="center-area">
+          <div class="talon" id="talon"></div>
+          <div class="current-trick" id="current-trick">
+            <div class="trick-card" id="trick-bot1"></div>
+            <div class="trick-card" id="trick-player"></div>
+            <div class="trick-card" id="trick-bot2"></div>
+          </div>
+          <div class="game-status" id="game-status">Раздача...</div>
+        </div>
+
+        <div class="player-area you" id="player-area">
+          <div class="player-name">Вы</div>
+          <div class="hand" id="hand-player"></div>
+          <div class="bid-info" id="bid-player"></div>
+          <div class="tricks-taken" id="tricks-player">Взяток: 0</div>
+        </div>
+
+        <div class="player-area bot" id="bot2-area">
+          <div class="player-name">Бот 2</div>
+          <div class="hand" id="hand-bot2"></div>
+          <div class="bid-info" id="bid-bot2"></div>
+          <div class="tricks-taken" id="tricks-bot2">Взяток: 0</div>
+        </div>
+      </div>
+
+      <div class="controls" id="controls">
+        <!-- Bidding controls -->
+        <button class="btn" id="btn-pass" style="display:none;">Пас</button>
+        <button class="btn" id="btn-misere" style="display:none;">Мизер</button>
+        <button class="btn" id="btn-bid" style="display:none;">Ставка</button>
+        
+        <!-- Vist controls -->
+        <button class="btn" id="btn-vist" style="display:none;">Вист</button>
+        <button class="btn" id="btn-pass-vist" style="display:none;">Пас (вист)</button>
+        
+        <!-- Discard controls -->
+        <button class="btn" id="btn-discard" style="display:none;">Сбросить 2 карты</button>
+        
+        <!-- Play controls -->
+        <button class="btn" id="btn-play" style="display:none;opacity:0.5;" disabled>Сыграть</button>
+        
+        <!-- Round controls -->
+        <button class="btn" id="btn-next-round" style="display:none;">Следующая раздача</button>
+        <button class="btn" id="btn-new-game-main" style="display:none;">Новая игра</button>
+      </div>
+
+      <!-- Bid Panel -->
+      <div class="bid-panel" id="bid-panel" style="display:none;">
+        <h3>Ваша ставка</h3>
+        <div class="bid-levels" id="bid-levels"></div>
+        <div class="bid-suits" id="bid-suits"></div>
+        <button class="btn" id="btn-confirm-bid">Подтвердить</button>
+        <button class="btn secondary" id="btn-cancel-bid">Отмена</button>
+      </div>
+
+      <!-- Discard Panel -->
+      <div class="discard-panel" id="discard-panel" style="display:none;">
+        <h3>Выберите 2 карты для сброса</h3>
+        <div class="hand" id="hand-discard"></div>
+        <div class="discard-info">Выбрано: <span id="discard-count">0</span>/2</div>
+        <button class="btn" id="btn-confirm-discard" disabled>Подтвердить сброс</button>
+      </div>
+
+      <!-- Contract Panel (for declarer) -->
+      <div class="contract-panel" id="contract-panel" style="display:none;">
+        <h3>Закажите игру</h3>
+        <div class="contract-levels" id="contract-levels"></div>
+        <div class="contract-suits" id="contract-suits"></div>
+        <button class="btn" id="btn-confirm-contract">Заказать</button>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <button class="btn" id="btn-new-game">Новая игра</button>
+      <button class="btn secondary" id="btn-rules">Правила</button>
+      <button class="btn secondary" id="btn-convention">Конвенция: Питер</button>
+    </footer>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal" id="modal-rules">
+    <div class="modal-content">
+      <h2>Правила «Гусарика» (Преферанс для двоих)</h2>
+      <button class="close-btn" id="close-rules">×</button>
+      <div class="rules-content">
+        <h3>Суть игры</h3>
+        <p>Преферанс для двоих — раздача на троих (вы, бот, «мертвая рука»). Каждому по 10 карт, 2 карты в прикуп. Колода 32 карты (от 7 до туза).</p>
+        
+        <h3>Торги</h3>
+        <ul>
+          <li>Минимальная ставка — 6 пик, далее 6 треф, 6 бубен, 6 червей, 7 пик... до 10 червей</li>
+          <li>Мизер — игра без козырей, нужно не брать ни одной взятки. Бится только 9 или 10 игрой</li>
+          <li>Распас — если все сказали «пас», играют без козырей на наименьшее число взяток</li>
+        </ul>
+
+        <h3>Игра</h3>
+        <ul>
+          <li>Победитель торгов берет прикуп, сбрасывает 2 карты, заказывает игру</li>
+          <li>Козырь бьет любую другую масть. В мизере козырей нет</li>
+          <li>Должен взять заказанное число взяток (6–10). Если не добрал — штраф на гору</li>
+          <li>Противник может сказать «вист» — обязаться взять взятки</li>
+        </ul>
+
+        <h3>Счет (конвенция Питер)</h3>
+        <ul>
+          <li>Игра 6 — 2 очка, 7 — 4, 8 — 6, 9 — 8, 10 — 10</li>
+          <li>Мизер — 10 очков</li>
+          <li>Недобор: штраф на гору = стоимость игры × недобранных взяток</li>
+          <li>Висты: за каждую взятую взятку — очки играющему</li>
+          <li>Гора сгорает при выигрыше игры на сумму горы</li>
+        </ul>
+
+        <h3>Управление</h3>
+        <p>Нажмите на карту, чтобы сыграть её. В торгах нажимайте кнопки ставок или «Пас». После торгов — «Взять прикуп», затем сбросьте 2 карты, затем закажите игру.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-convention">
+    <div class="modal-content">
+      <h2>Выбор конвенции</h2>
+      <button class="close-btn" id="close-convention">×</button>
+      <div class="convention-options">
+        <button class="btn convention-btn active" data-conv="piter">Питер (классика)</button>
+        <button class="btn convention-btn" data-conv="sochi">Сочи</button>
+        <button class="btn convention-btn" data-conv="rostov">Ростов</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-score">
+    <div class="modal-content">
+      <h2>Пуля (Счёт)</h2>
+      <button class="close-btn" id="close-score">×</button>
+      <div id="score-content"></div>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    }
+  </script>
+</body>
+</html>
